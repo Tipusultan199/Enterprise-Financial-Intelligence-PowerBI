@@ -1,0 +1,13 @@
+{
+  "name": "Margin Lab",
+  "dataColors": [
+    "#087F79",
+    "#355887",
+    "#D36147",
+    "#E3AD43",
+    "#768DA5"
+  ],
+  "foreground": "#142E49",
+  "background": "#FFFFFF",
+  "tableAccent": "#087F79"
+}

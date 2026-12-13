@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Margin Lab • Enterprise pricing</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f3;color:#142f3e;font:15px/1.45 Arial,sans-serif;margin:0}main{max-width:1240px;margin:auto;padding:26px}header,.row,label,.control{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:18px;border-bottom:1px solid #d3dcd8}strong,output{color:#066957}header b{letter-spacing:2px}small,footer,.meta{color:#526875;font-size:13px}h1{font:normal clamp(32px,4vw,52px)/1.1 Georgia;margin:24px 0 8px;letter-spacing:-1.5px}p{margin:5px 0 16px}section,article,.bar{background:white;border:1px solid #dae3e0;border-radius:13px;padding:20px}.bar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:28px;align-items:center}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}.duo{grid-template-columns:1.45fr 1fr}h2{font-size:18px;margin:0 0 4px}h3{font-size:14px;margin:0 0 5px;font-weight:500}article b{font-size:clamp(22px,2.5vw,34px);letter-spacing:-1px}article:first-child{background:#153848;color:white}article:first-child small{color:#cee0e5}input{width:100%;accent-color:#087865}button,select{background:#f1f6f3;padding:10px;border:1px solid #c2d3cb;border-radius:7px;color:#153848;font:inherit;cursor:pointer}select{width:100%}button:hover{background:#d7ece2}svg{width:100%;display:block}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e0e8e4;padding:11px 2px}th{font-weight:500;color:#516a71}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}#message{background:#dfede6;color:#154d42;border-left:4px solid #087865;border-radius:4px;padding:14px 18px;margin:13px 0}footer{margin-top:15px}a{color:inherit}.neg{color:#ad422d}.pos{color:#006956}
+@media(max-width:850px){.bar,.grid{grid-template-columns:1fr 1fr;gap:10px}.duo{grid-template-columns:1fr}main{padding:14px}article,section,.bar{padding:12px}.bar label{font-size:13px}header{flex-wrap:wrap}td,th{font-size:12px}}
+</style><main><header><b>◩ &nbsp; MARGIN LAB</b><small>TIPU SULTAN &nbsp; / &nbsp; COMMERCIAL FINANCE</small></header>
+<h1>How much volume can Enterprise lose?</h1><p class="meta">Pricing sensitivity &nbsp; / &nbsp; September 2013 – December 2014 &nbsp; / &nbsp; Microsoft Financial Sample &nbsp; / &nbsp; USD</p>
+<div class="bar"><div><label for="market">Market</label><select id="market"><option value="">All markets</option></select></div>
+<div><label for="cap">Discount ceiling <output id="capOut"></output></label><input type="range" id="cap" min="0" max="15" value="4"></div>
+<div><label for="loss">Volume lost <output id="lossOut"></output></label><input type="range" id="loss" min="0" max="10" value="2"></div>
+<button id="reset">Reset inputs</button></div>
+<div id="cards" class="grid"></div>
+<div id="message" aria-live="polite"></div>
+<div class="grid duo"><section><h2>Profit under each volume assumption</h2><div class="meta">Only rows above the ceiling are repriced. Costs stay committed.</div><div id="plot"></div></section>
+<section><h2>Which products need review?</h2><div class="meta">Sorted by stressed gross profit, lowest first</div><table><thead><tr><th>Product</th><th>Repriced rows</th><th>Actual</th><th>Stressed</th></tr></thead><tbody id="breakdown"></tbody></table></section></div>
+<footer>Historical scenario, not a demand forecast. Each point subtracts the selected loss rate times repriced revenue from full-volume profit. A row can represent multiple sales. The model assumes no cost relief. &nbsp; <a href="https://learn.microsoft.com/en-us/power-bi/create-reports/sample-financial-download">Data source</a></footer></main>
+<script>
+const data=__ROWS__, el=id=>document.getElementById(id), usd=x=>(x<-.0001?'−':'')+'$'+Math.round(Math.abs(x)).toLocaleString('en-US'),color=x=>x<-.0001?'neg':'pos';
+for(let m of [...new Set(data.map(r=>r.Country))].sort())el('market').add(new Option(m,m));
+function compute(rows,cap,loss){
+ let actual=0,saved=0,exposed=0,count=0;
+ for(let r of rows){actual+=r.Profit;if(r.Discount>r.Gross*cap/100){saved+=r.Discount-r.Gross*cap/100;exposed+=r.Gross*(100-cap)/100;count++}}
+ const full=actual+saved;
+ return {actual,full,saved,count,exposed,stress:full-exposed*loss/100,threshold:full>=0&&exposed?100*full/exposed:null}
+}
+function render(){
+ const cap=+el('cap').value,loss=+el('loss').value,m=el('market').value,rows=data.filter(r=>!m||r.Country===m);
+ el('capOut').textContent=cap+'%';el('lossOut').textContent=loss+'%';
+ const a=compute(rows,cap,loss),t=a.threshold;
+ el('cards').innerHTML=[['Actual profit',usd(a.actual),rows.length+' Enterprise rows'],['Full-volume profit',usd(a.full),usd(a.saved)+' lower discounts'],['Stressed profit',usd(a.stress),usd(a.full-a.stress)+' revenue lost'],['Break-even loss',t===null?'N/A':t.toFixed(2)+'%',a.count+' rows repriced']].map(([k,v,s],i)=>'<article><h3>'+k+'</h3><b class="'+(i===2?color(a.stress):'')+'">'+v+'</b><br><small>'+s+'</small></article>').join('');
+ el('message').textContent=!a.count?'No rows exceed this ceiling. Profit stays unchanged.':t===null?'Even at full volume, this cap leaves a loss. Test a lower ceiling.':'At a '+cap+'% cap, Enterprise '+(a.stress<-.001?'loses ':a.stress>.001?'earns ':'breaks even at ')+usd(Math.abs(a.stress))+' with '+loss+'% volume loss on repriced sales. Break-even occurs at '+t.toFixed(2)+'% volume loss.';
+ const points=Array.from({length:11},(_,i)=>a.full-a.exposed*i/100),hi=Math.max(0,...points),lo=Math.min(0,...points),span=hi-lo||1,y=v=>28+191*(hi-v)/span;
+ let svg='<svg viewBox="0 0 640 275" role="img" aria-label="Stressed profit from zero through ten percent volume loss">';
+ for(let v of [...new Set([hi,lo,0])]){let yy=y(v);svg+='<path d="M106 '+yy+'H630" stroke="#b7c9c6"/>';if(v===0||Math.abs(yy-y(0))>18)svg+='<text x="99" y="'+(yy+4)+'" text-anchor="end" font-size="13" fill="#486271">'+usd(v)+'</text>'}
+ points.forEach((v,i)=>{let x=119+i*49;svg+='<rect x="'+x+'" y="'+Math.min(y(0),y(v))+'" width="31" height="'+Math.max(1,Math.abs(y(0)-y(v)))+'" rx="3" fill="'+(v<0?'#bc513c':'#07816e')+'" opacity="'+(i===loss?1:.52)+'"><title>'+i+'% loss • '+usd(v)+'</title></rect><text x="'+(x+15)+'" y="245" font-size="14" text-anchor="middle" fill="#153848" font-weight="'+(i===loss?700:400)+'">'+i+'%</text>';if(i===loss)svg+='<circle cx="'+(x+15)+'" cy="260" r="4" fill="#153848"/>'});
+ el('plot').innerHTML=svg+'</svg>';
+ el('breakdown').innerHTML=[...new Set(rows.map(r=>r.Product))].map(p=>[p,compute(rows.filter(r=>r.Product===p),cap,loss)]).sort((a,b)=>a[1].stress-b[1].stress).map(([p,v])=>'<tr><td>'+p+'</td><td>'+v.count+'</td><td>'+usd(v.actual)+'</td><td class="'+color(v.stress)+'">'+usd(v.stress)+'</td></tr>').join('')
+}
+for(let k of ['cap','loss','market'])el(k).oninput=render;
+el('reset').onclick=()=>{el('cap').value=4;el('loss').value=2;el('market').value='';render()};render()
+</script></html>

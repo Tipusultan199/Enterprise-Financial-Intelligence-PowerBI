@@ -1,0 +1,73 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.4.0/schema.json",
+  "name": "b84b7e11b97ec7b63195",
+  "displayName": "05   Source details",
+  "displayOption": "FitToPage",
+  "width": 1280,
+  "height": 760,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F6F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "9a3293c881bbee39d188",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Markets"
+              }
+            },
+            "Property": "Country"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "12e014092855ffa74e38",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "8e68b3e5af636475363c",
+        "boundFilter": "9a3293c881bbee39d188",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Markets"
+              }
+            },
+            "Property": "Country"
+          }
+        }
+      }
+    ]
+  }
+}

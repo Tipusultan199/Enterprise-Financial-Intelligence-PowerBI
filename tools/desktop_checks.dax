@@ -1,0 +1,22 @@
+// Run in DAX Query View without role filters. Expected 176 combinations.
+EVALUATE
+SUMMARIZECOLUMNS(
+    Policy[Cap], Demand[Attrition],
+    "Changed", [Affected rows],
+    "Savings", [Discount savings],
+    "Full volume", [Scenario profit],
+    "Stressed", [Stressed profit],
+    "Threshold", [Break-even attrition]
+)
+ORDER BY Policy[Cap], Demand[Attrition]
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Customers[Segment],
+    "Opening", [Profit 2013],
+    "Gross", [Gross effect],
+    "Discounts", [Discount effect],
+    "Costs", [Cost effect],
+    "Closing", [Profit 2014],
+    "Residual", [Bridge residual]
+)
